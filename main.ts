@@ -65,6 +65,8 @@ export interface Params {
   maxHold: number;
   /** Slots before the same curve may be entered again after an exit. */
   cooldown: number;
+  /** Most separate entries the bot may make on one curve over the run. */
+  maxEntries: number;
   /** Guardrail pacing targets. */
   targetCoins: number;
   targetFills: number;
@@ -93,6 +95,7 @@ export const DEFAULT_PARAMS: Params = {
   trail: 0.25,
   maxHold: 3000,
   cooldown: 200,
+  maxEntries: 3,
   targetCoins: 22,
   targetFills: 200,
   paceSecs: 14_400,
@@ -295,7 +298,7 @@ export function createStrategy(p: Params = DEFAULT_PARAMS): Bot {
         const t = tapes.get(mint);
         if (t === undefined || t.trades.length < p.minBuys) continue;
         if (batch.slot - t.lastExit < p.cooldown) continue;
-        if (t.entries >= 3) continue;
+        if (t.entries >= p.maxEntries) continue;
         const fl = flowOf(t, batch.slot);
         if (fl.buys < p.minBuys || fl.buyers < p.minBuyers || fl.net <= 0) continue;
         const price = Number(curve.virtual_quote_reserves) / Number(curve.virtual_token_reserves);
